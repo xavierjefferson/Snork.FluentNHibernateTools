@@ -102,8 +102,17 @@ namespace Snork.FluentNHibernateTools
                         case ProviderTypeEnum.OracleClient9Managed:
                         case ProviderTypeEnum.OracleClient10:
                         case ProviderTypeEnum.OracleClient9:
-                            query = session.CreateSQLQuery("select systimestamp at time zone 'UTC' from dual");
-                            break;
+                            {
+                                query = session.CreateSQLQuery("select systimestamp at time zone 'UTC' from dual");
+
+                                var stopwatch2 = new Stopwatch();
+                                var current2 = DateTime.UtcNow;
+                                stopwatch2.Start();
+                                var dtoffset = (DateTimeOffset)query.UniqueResult();
+                                var serverUtc2 = dtoffset.UtcDateTime;
+                                stopwatch2.Stop();
+                                return serverUtc2.Subtract(current2).Subtract(stopwatch2.Elapsed);
+                            }
                         case ProviderTypeEnum.PostgreSQLStandard:
                         case ProviderTypeEnum.PostgreSQL81:
                         case ProviderTypeEnum.PostgreSQL82:
